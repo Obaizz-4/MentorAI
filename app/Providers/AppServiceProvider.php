@@ -22,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
     {
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+
+            config([
+                'session.driver' => 'cookie',
+                'session.secure' => true,
+                'session.domain' => null,
+            ]);
         }
     }
 }
