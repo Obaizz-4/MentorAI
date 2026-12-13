@@ -1,17 +1,27 @@
 
+# ==========================================
 # Stage 1: Build frontend assets
+# ==========================================
 FROM node:22-bookworm-slim AS frontend
 
 WORKDIR /app
 
-COPY package.json ./
-RUN npm install
+# Copy package files
+COPY package.json package-lock.json ./
 
+# Install exact dependencies from lockfile
+RUN npm ci
+
+# Copy Laravel project files
 COPY . .
+
+# Build frontend assets
 RUN npm run build
 
 
+# ==========================================
 # Stage 2: Laravel PHP application
+# ==========================================
 FROM dunglas/frankenphp:php8.2-bookworm
 
 WORKDIR /app
@@ -50,11 +60,14 @@ RUN mkdir -p \
 # Configure Caddy
 COPY Caddyfile /etc/frankenphp/Caddyfile
 
+# Production environment
 ENV APP_ENV=production
 ENV APP_DEBUG=false
 ENV LOG_CHANNEL=stderr
 ENV PORT=80
 
+# Run application as non-root user
 USER www-data
 
+# Start FrankenPHP
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
