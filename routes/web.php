@@ -356,3 +356,18 @@ Route::get('/admin/reviews',        [\App\Http\Controllers\AdminReviewController
  use App\Http\Controllers\TutorStudentController;
 Route::get('/tutor/my-students', [TutorStudentController::class, 'index'])->name('tutor.my_students');
 
+
+
+Route::get('/debug-session', function () {
+    session(['count' => session('count', 0) + 1]);
+
+    return response()->json([
+        'count' => session('count'),
+        'env' => app()->environment(),
+        'https' => request()->isSecure(),
+        'driver' => config('session.driver'),
+        'cookies_received' => array_keys(request()->cookies->all()),
+        'headers_already_sent' => headers_sent(),
+    ]);
+});
+
